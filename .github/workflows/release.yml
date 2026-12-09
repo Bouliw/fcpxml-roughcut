@@ -1,6 +1,8 @@
 # Builds Roughcut for a release, by hand (Actions > Release > Run workflow): the app and its disk image, then a draft
-# release holding them with their SHA-256. The engine runtime is published once per version (app/runtime/versions.sh):
-# when RUNTIME_RELEASE names the release being made, it is built here from its pinned sources and added to it.
+# release holding them with their SHA-256 and their build provenance (Roughcut-VERSION.intoto.jsonl: the Sigstore
+# bundle actions/attest-build-provenance makes for the files built in this job). The engine runtime is published once
+# per version (app/runtime/versions.sh): when RUNTIME_RELEASE names the release being made, it is built here from its
+# pinned sources and added to it.
 name: Release
 
 on:
@@ -14,6 +16,8 @@ jobs:
     runs-on: macos-15
     permissions:
       contents: write  # create the release
+      attestations: write  # build provenance of the release files
+      id-token: write  # sign the provenance with Sigstore
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -27,15 +31,30 @@ jobs:
           if [ "$RUNTIME_RELEASE" = "v$(cat app/VERSION)" ]; then app/runtime/build_runtime.sh; fi
       - name: App and disk image
         run: app/build_app.sh
+      - name: Files to attest
+        id: subjects
+        run: |
+          {
+            echo "paths<<EOF"
+            ls build/Roughcut-*.dmg build/Roughcut-engine-*-arm64.tar.gz 2>/dev/null || true
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Build provenance of the release files
+        id: provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: ${{ steps.subjects.outputs.paths }}
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
         run: |
           version="v$(cat app/VERSION)"
           if gh release view "$version" >/dev/null 2>&1; then
             echo "$version exists already: nothing uploaded"; exit 0
           fi
           engine=(); [ -f build/Roughcut-engine-*-arm64.tar.gz ] && engine=(build/Roughcut-engine-*-arm64.tar.gz)
-          gh release create "$version" build/Roughcut-*.dmg "${engine[@]}" build/SHA256SUMS.txt \
+          cp "$PROVENANCE" "build/Roughcut-$(cat app/VERSION).intoto.jsonl"
+          gh release create "$version" build/Roughcut-*.dmg "${engine[@]}" build/SHA256SUMS.txt build/Roughcut-*.intoto.jsonl \
             --draft --title "Roughcut $version" --notes "Download Roughcut-$(cat app/VERSION).dmg, open it and drag Roughcut into Applications. First opening: see Install in the README. The engine archive is downloaded by the app at its first launch."
           echo "Draft release $version created"
