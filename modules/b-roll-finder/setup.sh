@@ -28,10 +28,19 @@ if [ -z "$node_major" ]; then install node node && node_major=$(node -v | sed 's
 if [ -n "$node_major" ] && [ "$node_major" -ge 22 ]; then
   say OK "Node $(node -v)"
   export HYPERFRAMES_NO_UPDATE_CHECK=1 HYPERFRAMES_NO_AUTO_INSTALL=1 HYPERFRAMES_SKIP_SKILLS=1 HYPERFRAMES_NO_TELEMETRY=1
-  if [ "$(hyperframes --version 2>/dev/null)" = "$HF_VERSION" ]; then say OK "Hyperframes $HF_VERSION"
-  elif [ $CHECK = 1 ]; then say MISSING "Hyperframes $HF_VERSION (npm install -g hyperframes@$HF_VERSION)"; missing="$missing hyperframes"
-  else say ADDING "Hyperframes $HF_VERSION"; npm install -g "hyperframes@$HF_VERSION" >/dev/null 2>&1 || { say FAILED hyperframes; missing="$missing hyperframes"; }
+  # installed by npm ci from hyperframes/package-lock.json, so every package is checked against its hash
+  hf_dir="${XDG_DATA_HOME:-$HOME/.local/share}/b-roll-finder/hyperframes"
+  hf_bin="$hf_dir/node_modules/.bin/hyperframes"
+  if [ "$("$hf_bin" --version 2>/dev/null)" = "$HF_VERSION" ] && cmp -s "$here/hyperframes/package-lock.json" "$hf_dir/package-lock.json"; then
+    say OK "Hyperframes $HF_VERSION ($hf_dir)"
+  elif [ "$(hyperframes --version 2>/dev/null)" = "$HF_VERSION" ] && [ $CHECK = 1 ]; then say OK "Hyperframes $HF_VERSION (global)"
+  elif [ $CHECK = 1 ]; then say MISSING "Hyperframes $HF_VERSION (sh modules/b-roll-finder/setup.sh installs it)"; missing="$missing hyperframes"
+  else
+    say ADDING "Hyperframes $HF_VERSION ($hf_dir)"
+    mkdir -p "$hf_dir" && cp "$here/hyperframes/package.json" "$here/hyperframes/package-lock.json" "$hf_dir/" \
+      && npm ci --prefix "$hf_dir" --no-audit --no-fund >/dev/null 2>&1 || { say FAILED hyperframes; missing="$missing hyperframes"; }
   fi
+  [ -x "$hf_bin" ] && "$hf_bin" telemetry disable >/dev/null 2>&1
   have hyperframes && hyperframes telemetry disable >/dev/null 2>&1
 elif [ -n "$node_major" ]; then
   say OLD "Node $(node -v): Hyperframes needs 22 or later (brew upgrade node); left as is"; missing="$missing node>=22"
@@ -42,7 +51,7 @@ if [ -d "/Applications/Google Chrome.app" ] || [ -d "/Applications/Chromium.app"
   say OK "Chrome"
 elif ls "$HOME"/.cache/hyperframes/chrome/chrome-headless-shell/*/*/chrome-headless-shell >/dev/null 2>&1; then
   say OK "Chrome (Hyperframes' headless shell)"
-elif [ $CHECK = 0 ] && have hyperframes; then
+elif [ $CHECK = 0 ] && { [ -x "${hf_bin:-}" ] || have hyperframes; }; then
   say ADDING "headless Chrome (hf.sh browser ensure)"; sh "$here/scripts/hf.sh" browser ensure >/dev/null 2>&1 || { say FAILED chrome; missing="$missing chrome"; }
 else say MISSING "Chrome (install Google Chrome, or run scripts/hf.sh browser ensure)"; missing="$missing chrome"
 fi

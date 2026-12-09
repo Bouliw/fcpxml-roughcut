@@ -1,0 +1,8 @@
+{
+  "name": "b-roll-finder-hyperframes",
+  "private": true,
+  "description": "Hyperframes, pinned with the hashes of package-lock.json (installed by setup.sh with npm ci)",
+  "dependencies": {
+    "hyperframes": "0.8.79"
+  }
+}
