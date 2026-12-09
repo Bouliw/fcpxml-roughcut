@@ -1,4 +1,4 @@
 numpy
 anthropic
-pillow==12.3.0; python_version >= "3.10"
+pillow==13.0.0; python_version >= "3.10"
 pillow==11.3.0; python_version < "3.10"
