@@ -5,7 +5,7 @@
 
 # fcpxml-roughcut
 
-[![Tests](https://github.com/Bouliw/fcpxml-roughcut/actions/workflows/tests.yml/badge.svg)](https://github.com/Bouliw/fcpxml-roughcut/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/Bouliw/fcpxml-roughcut?sort=semver)](https://github.com/Bouliw/fcpxml-roughcut/releases/latest) [![License](https://img.shields.io/github/license/Bouliw/fcpxml-roughcut)](LICENSE)
+[![Tests](https://github.com/Bouliw/fcpxml-roughcut/actions/workflows/tests.yml/badge.svg)](https://github.com/Bouliw/fcpxml-roughcut/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/Bouliw/fcpxml-roughcut?sort=semver)](https://github.com/Bouliw/fcpxml-roughcut/releases/latest) [![License](https://img.shields.io/github/license/Bouliw/fcpxml-roughcut)](LICENSE) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Bouliw/fcpxml-roughcut/badge)](https://scorecard.dev/viewer/?uri=github.com/Bouliw/fcpxml-roughcut)
 
 [Version française](README.fr.md)
 
