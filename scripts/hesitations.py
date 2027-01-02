@@ -5,7 +5,7 @@ whether the voice is there and at what pitch, every 10 ms. Two uses:
   between two words, found where the voice holds one pitch and one sound for 0.2 s or more;
 - the true silences between words, where a cut can go without eating a syllable (edl_from_ranges.py).
 Usage: hesitations.py clip.wav|clip.mp4 [--words clip.words.json]   (prints the held vowels found, and where)"""
-import argparse, json, os, subprocess, sys
+import argparse, json, subprocess
 
 RATE = 16000
 HOP = 160  # 10 ms

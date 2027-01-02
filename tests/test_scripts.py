@@ -1928,7 +1928,6 @@ class VoiceIsolationTest(Base):
         self.assertEqual(make_fcpxml.voice_isolation(clip, cfg, {}, self.dir), 100.0)  # never past full
 
     def test_how_loud_the_background_is(self):
-        import numpy as np
         t = HesitationTest('test_a_held_note_between_two_words')
         snd = t.sound([('silence', 1.0)] + [('word', 0.6), ('silence', 0.4)] * 12)
         words = [{'w': 'mot', 'start': 1.0 + k, 'end': 1.6 + k} for k in range(12)]

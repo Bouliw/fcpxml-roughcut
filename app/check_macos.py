@@ -3,7 +3,7 @@
 must have an Apple silicon slice (no Rosetta on a new Mac) whose minimum macOS (LC_BUILD_VERSION minos) is not newer
 than the target. build_app.sh runs it on the app, build_runtime.sh on the engine's tools.
 Usage: check_macos.py folder [--target 14.0]"""
-import argparse, os, re, subprocess, sys
+import argparse, os, re, subprocess
 
 MAGICS = {b'\xcf\xfa\xed\xfe', b'\xce\xfa\xed\xfe', b'\xca\xfe\xba\xbe', b'\xbe\xba\xfe\xca'}  # thin 64/32, fat
 
