@@ -12,10 +12,10 @@ Usage: music.py track_or_folder [...] --duration 180 [--bpm 80-130] [--cache dir
 In edl.json:
   "music": {"file": "music/track.mp3", "in": 0, "at": 0, "duck": true, "snap_broll": true}
 "in": where to start in the track; "at": where it starts on the timeline; the level and the ducking are settings."""
-import argparse, hashlib, json, os, shutil, subprocess, sys
+import argparse, hashlib, json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from timeline import probe_audio, disk_path
-import live, settings
+import live
 
 AUDIO = ('.mp3', '.m4a', '.wav', '.aif', '.aiff', '.flac', '.aac', '.ogg')
 SNIPPET = ('import json, sys\nfrom fcpxml.media_intel import detect_beats\n'

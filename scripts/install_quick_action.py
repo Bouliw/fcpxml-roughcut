@@ -47,7 +47,8 @@ def shell_action(script):
         'nibPath': '/System/Library/Automator/Run Shell Script.action/Contents/Resources/Base.lproj/main.nib'},
         'isViewVisible': 1}
 
-def install(name, python, work, services=os.path.expanduser('~/Library/Services'), app=None):
+def install(name, python, work, services=None, app=None):
+    services = services or os.path.expanduser('~/Library/Services')
     wf = os.path.join(services, f'{name}.workflow', 'Contents')
     os.makedirs(wf, exist_ok=True)
     finder = '/System/Library/CoreServices/Finder.app'

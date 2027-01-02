@@ -2,7 +2,7 @@
 """Headless Chrome CDP capture with consent-banner click. Usage: cdp_capture.py URL OUT.png [extra_wait_s]
 CDP_SCALE=2 for crisp receipts; CDP_FULLPAGE=1 captures the whole page (crop per viewport afterwards);
 $CHROME overrides the browser found (Google Chrome or Chromium on macOS, chrome/chromium on Linux)."""
-import asyncio, base64, glob, json, subprocess, sys, time, urllib.request, tempfile, shutil, os, signal
+import asyncio, base64, glob, json, subprocess, sys, time, urllib.request, tempfile, shutil, os
 
 def find_chrome():
     for c in [os.environ.get("CHROME", ""),
